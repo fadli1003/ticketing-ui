@@ -15,12 +15,14 @@ const emptyForm: RegisterForm = {
 	password: '',
 	password_confirmation: '',
 };
+
 type FormState = typeof emptyForm & { id?: number };
 const form = ref<FormState>(emptyForm);
 
-const register = async (form: FormState) => {
+const err = ref()
+
+const register = async (form: RegisterForm) => {
 	console.log('registering...');
-	console.log(form);
 
 	await axiosInstance.get('/sanctum/csrf-cookie');
 	try {
@@ -31,18 +33,20 @@ const register = async (form: FormState) => {
 			password_confirmation: form.password_confirmation,
 		});
 		console.log(response.data);
-	} catch (err) {
-		console.log(err);
+	} catch (error) {
+		console.log(error);
+		return err.value = error;
 	}
 };
 
-// register(form.value);
+// register(form);
 </script>
 <template>
 	<!-- <span v-if="err" class="fixed top-20 right-5 px-5 py-1.75 bg-black/20 text-sm focus:ring-0 focus:outline rounded-full">
-		{{ err }}
+		{{ err.response.data.errors.email }}
 	</span> -->
 	<main class="flex h-screen items-center justify-center bg-neutral-200">
+		<RouterLink to="/" class="fixed top-5 left-5 underline text-blue-500">back home</RouterLink>
 		<form
 			@submit.prevent="register(form)"
 			class="flex flex-col gap-3 p-10 rounded-lg shadow-lg shadow-black/10 w-[clamp(320px,400px,500px)] bg-neutral-100"

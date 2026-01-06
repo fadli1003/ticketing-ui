@@ -1,10 +1,19 @@
 <script setup lang="ts">
+import HeaderLayout from '@/components/layouts/HeaderLayout.vue';
 import axios from 'axios';
+import { ref } from 'vue';
 
+interface User {
+	name?: string;
+	role?: string;
+}
+
+const data = ref<User>();
 const user = async () => {
 	try {
 		const response = await axios.get('http://localhost:8000/api/users');
-		console.log(response.data);
+		// console.log(response.data);
+		return (data.value = response.data);
 	} catch (err) {
 		console.error(err);
 	}
@@ -13,18 +22,13 @@ const user = async () => {
 user();
 </script>
 <template>
-	<header class="flex justify-between items-center px-5 py-5">
-		<nav class="text-2xl font-semibold">Home</nav>
-		<div class="flex gap-3">
-			<RouterLink to="/register" class="px-5 py-1.75 bg-gray-300 rounded-md hover:bg-neutral-200"
-				>register</RouterLink
-			>
-			<RouterLink to="/login" class="px-5 py-1.75 bg-neutral-400 rounded-md hover:bg-neutral-500"
-				>Login</RouterLink
-			>
-		</div>
-	</header>
-	<main class="grow flex items-center justify-center h-[100vmin] bg-neutral-100">
+	<header-layout />
+	<main class="grow flex flex-col items-center justify-center h-[100vmin] bg-neutral-100">
 		<h3 class="">Home Page</h3>
+		<div v-if="data">
+			<p>nama : {{ data?.name }}</p>
+			<p>role : {{ data?.role }}</p>
+		</div>
+		<div v-else>loading...</div>
 	</main>
 </template>
