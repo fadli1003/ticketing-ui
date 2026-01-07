@@ -2,6 +2,8 @@ import AdminDashboard from '@/pages/AdminDashboard.vue'
 import LoginPage from '@/pages/auth/LoginPage.vue'
 import Register from '@/pages/auth/Register.vue'
 import HomePage from '@/pages/HomePage.vue'
+import JadwalLab from '@/pages/JadwalLab.vue'
+import LabInformation from '@/pages/LabInformation.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -14,11 +16,6 @@ const router = createRouter({
 
     },
     {
-      path: '/admin/dashboard',
-      name: 'admin-dashboard',
-      component: AdminDashboard,
-    },
-    {
       path: '/register',
       name: 'register',
       component: Register,
@@ -28,9 +25,38 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: LoginPage,
-
-    }
+    },
+    {
+      path: '/pinjam-lab',
+      name: 'lab info',
+      component: LabInformation,
+    },
+    {
+      path: '/jadwal-lab',
+      name: 'jadwal lab',
+      component: JadwalLab,
+    },
+    {
+      path: '/admin/dashboard',
+      name: 'admin dashboard',
+      component: AdminDashboard,
+      meta: { requiresAuth: true }
+    },    
   ],
 })
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = !!localStorage.getItem('token'); // Cek apakah user sudah login
+
+  if (to.name === 'login' && isAuthenticated) {
+    // Jika mau ke login tapi sudah login, tendang ke dashboard
+    next({ 
+      path: '/dashboard', 
+      query: { message: 'Anda sudah login!' } // Kirim pesan lewat query
+    });
+  } else {
+    next(); // Izinkan akses
+  }
+});
 
 export default router
