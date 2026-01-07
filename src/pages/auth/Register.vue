@@ -9,27 +9,16 @@ interface RegisterForm {
 	password_confirmation: string;
 }
 
-// const emptyForm: RegisterForm = {
-// 	name: '',
-// 	email: '',
-// 	password: '',
-// 	password_confirmation: '',
-// };
-
-// type FormState = typeof emptyForm & { id?: number };
-// const form = ref<FormState>(emptyForm);
-
-
 const props = defineProps({
 	message: {
 		type: String,
-		required: false
+		required: false,
 	},
-	errors : {
+	errors: {
 		type: String,
-		required: false
-	}
-})
+		required: false,
+	},
+});
 
 const form = reactive<RegisterForm>({
 	name: '',
@@ -38,40 +27,39 @@ const form = reactive<RegisterForm>({
 	password_confirmation: '',
 });
 
-const err = ref()
+const err = ref();
 
 const register = async (form: RegisterForm) => {
 	await axiosInstance.get('/sanctum/csrf-cookie');
 	try {
-		const response = await axiosInstance.post('/register', 
-		// {
-		// 	name: form.name,
-		// 	email: form.email,
-		// 	password: form.password,
-		// 	password_confirmation: form.password_confirmation,
-		// }
-		form
-		);
+		const response = await axiosInstance.post('/register', form);
 		console.log(response.data);
 	} catch (error) {
-		console.log(error);
-		return err.value = error;
+		return (err.value = error);
 	}
 };
 // register(form);
 </script>
 <template>
 	<div class="fixed top-7 right-5 flex flex-col gap-2">
-		<span v-if="err" v-for="e in err.response.data.errors" class=" px-5 py-1.75 bg-black/20 text-sm focus:ring-0 focus:outline rounded-full">
+		<span
+			v-if="err"
+			v-for="e in err.response.data.errors"
+			class="px-5 py-1.75 bg-black/20 text-sm focus:ring-0 focus:outline rounded-full"
+		>
 			{{ e.toString() }}
 		</span>
-		<span v-if="$props">
-			{{ [$props.message] }}
+		<span v-if="props">
+			{{ props.message }}
 			{{ props.errors }}
 		</span>
 	</div>
 	<main class="flex h-screen items-center justify-center bg-neutral-200">
-		<RouterLink to="/" class="fixed top-5 left-5 underline text-blue-500">back home</RouterLink>
+		<RouterLink
+			to="/"
+			class="fixed top-5 left-5 underline text-blue-500"
+			>back home</RouterLink
+		>
 		<form
 			@submit.prevent="register(form)"
 			class="flex flex-col gap-3 p-10 rounded-lg shadow-lg shadow-black/10 w-[clamp(320px,400px,500px)] bg-neutral-100"

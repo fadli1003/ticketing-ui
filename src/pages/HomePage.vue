@@ -22,13 +22,13 @@ const user = async () => {
 user();
 </script>
 <template>
-	<header-layout />
-	<main class="grow flex flex-col items-center justify-center h-[100vmin] bg-neutral-100">
-		<h3 class="">Home Page</h3>
-		<div v-if="data">
-			<p>nama : {{ data?.name }}</p>
-			<p>role : {{ data?.role }}</p>
-		</div>
-		<div v-else>loading...</div>
-	</main>
+	<div class="container m-auto min-h-screen flex flex-col md:px-7 sm:px-5">
+		<header-layout />
+		<main class="grow flex flex-col items-center justify-center">
+			<h3 class="">Home Page</h3>
+			<div v-if="data">
+			</div>
+			<div v-else>loading...</div>
+		</main>
+	</div>
 </template>
