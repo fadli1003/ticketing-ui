@@ -16,8 +16,9 @@ const token = !!localStorage.getItem('token');
 if (authStore.successMessage) {
 	setTimeout(() => {
 		authStore.clearMessage();
+		message.value = '';
 		user.value = { name: '' };
-	}, 5000);
+	}, 4000);
 }
 
 const getUser = async () => {
@@ -29,23 +30,20 @@ const getUser = async () => {
 	}
 };
 
-if (token) {
-	getUser();
-}
+if (token) getUser();
 
 if (token && authStore.successMessage) message.value = authStore.successMessage;
-
 </script>
 <template>
-	<div class="container m-auto min-h-screen flex flex-col md:px-7 sm:px-5">
+	<div class="m-auto min-h-screen flex flex-col md:px-7 sm:px-5">
 		<span
 			v-if="(authStore.successMessage && user.name) || message"
 			class="absolute top-25 right-7 bg-black/10 px-4 py-1.5 rounded-full"
 		>
-			{{ authStore.successMessage || message}}
+			{{ authStore.successMessage || message }}
 		</span>
 
-		<header-layout />
+		<header-layout class="mx-auto" />
 		<main class="grow flex flex-col items-center justify-center">
 			<h3 class="">Home Page</h3>
 		</main>

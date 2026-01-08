@@ -172,6 +172,9 @@
   body {
     @apply bg-yellow-200 m-0 inset-0 p-0 text-neutral-800 font-poppins;
   }
+  form label{
+    @apply text-sm;
+  }
 }
 
 .header{

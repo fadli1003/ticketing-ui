@@ -55,21 +55,21 @@ const logout = async () => {
 		>
 			<RouterLink
 				to="/"
-				class="md:text-[22px] text-lg font-semibold lg:font-bold bg-linear-to-r from-yellow-600 to-yellow-300 text-shadow-amber-300 text-shadow-2xs bg-clip-text text-transparent pl-1.5"
+				class="md:text-[22px] text-xl font-semibold lg:font-bold bg-linear-to-r from-yellow-600 to-yellow-300 text-shadow-amber-300 text-shadow-2xs bg-clip-text text-transparent pl-1.5"
 			>
 				Lab UNP
 			</RouterLink>
 			<nav
 				:class="`md:flex md:gap-5 lg:gap-6 gap-3 font-medium capitalize items-center justify-center ${
 					isMobile
-						? 'flex absolute top-20 right-5 flex-col bg-white/15 shadow-lg border border-border backdrop-blur-lg py-5 px-7 rounded-lg min-h-42 '
+						? 'flex absolute top-20 right-5 flex-col bg-white/15 shadow-lg border border-border backdrop-blur-lg px-7 rounded-lg min-h-42 '
 						: 'hidden'
 				}`"
 			>
 				<XIcon
 					@click="toggleNav"
 					v-if="isMobile"
-					class="absolute top-2 right-2 border border-black/40 leading-3 px-0.5 rounded cursor-pointer"
+					class="absolute top-1 right-1 border border-black/30 leading-3 p-px size-5 rounded  cursor-pointer"
 				/>
 				<RouterLink
 					to="/admin/dashboard"
@@ -108,7 +108,7 @@ const logout = async () => {
 			<div class="flex gap-3 items-center font-medium">
 				<Menu
 					@click="toggleNav"
-					class="md:hidden cursor-pointer hover:scale-105 duration-200"
+					class="md:hidden cursor-pointer hover:scale-103 duration-200 border bg-neutral-100 border-neutral-300 rounded-md p-1.25 size-9 shadow-md"
 				/>
 				<div
 					v-if="!isLogin"
@@ -130,7 +130,7 @@ const logout = async () => {
 							isFocus
 								? 'h-auto shadow-lg'
 								: 'h-9.5 opacity-0 hover:h-auto hover:opacity-100 hover:shadow-lg'
-						} overflow-hidden rounded-md   shadow-black/20 duration-300 transition-all`"
+						} overflow-hidden rounded-md shadow-black/20 transition-all`"
 					>
 						<div
 							to="/login"
@@ -138,7 +138,7 @@ const logout = async () => {
 						>
 							<RouterLink
 								to="/login"
-								class="grow text-center"
+								class="grow"
 								>login</RouterLink
 							>
 							<span class="w-0.5 h-5.5 bg-white" />
@@ -164,7 +164,7 @@ const logout = async () => {
 					@click="logout"
 					v-else
 					:disabled="isLoading"
-					:class="`flex w-25 items-center justify-center gap-1 py-1.75 bg-neutral-800 hover:bg-neutral-950 text-neutral-100 mt-1 rounded-sm cursor-pointer shadow-[0px_2px_12px] shadow-black/20`"
+					:class="`flex w-23 items-center justify-center gap-1 py-1.75 bg-neutral-800 hover:bg-neutral-950 text-neutral-100 mt-1 rounded-sm cursor-pointer shadow-[0px_2px_12px] shadow-black/20 self-center`"
 				>
 					{{ isLoading ? 'wait..' : 'Logout' }}
 					<Loader2
