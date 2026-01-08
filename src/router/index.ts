@@ -5,6 +5,9 @@ import HomePage from '@/pages/HomePage.vue'
 import JadwalLab from '@/pages/JadwalLab.vue'
 import LabInformation from '@/pages/LabInformation.vue'
 import { createRouter, createWebHistory } from 'vue-router'
+// import { useAuthStore } from '@/stores/authStore'
+
+// const authStore = useAuthStore()
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -46,16 +49,20 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = !!localStorage.getItem('token'); // Cek apakah user sudah login
+  const isAuthenticated = !!localStorage.getItem('token');
 
   if (to.name === 'login' && isAuthenticated) {
     // Jika mau ke login tapi sudah login, tendang ke dashboard
     next({ 
-      path: '/dashboard', 
+      path: '/', 
       query: { message: 'Anda sudah login!' } // Kirim pesan lewat query
     });
-  } else {
-    next(); // Izinkan akses
+  } else if(!isAuthenticated && to.name !== 'login' && to.name !== 'home' && to.name !== 'register'){
+    next({
+      path: '/login',
+    });
+  }else{
+    next();
   }
 });
 

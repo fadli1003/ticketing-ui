@@ -4,6 +4,7 @@ import router from '@/router';
 import { reactive, ref } from 'vue';
 import { axiosInstance } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
+import { useRoute } from 'vue-router';
 
 interface LoginForm {
 	email: string;
@@ -14,9 +15,12 @@ interface ValidationError {
 	errors?: Record<string, string[]>;
 }
 
+
 const errs = ref<ValidationError | null>(null);
 const isLoading = ref();
 const authStore = useAuthStore();
+const message = ref('')
+const route = useRoute()
 
 const form = reactive<LoginForm>({
 	email: '',
@@ -27,14 +31,20 @@ const login = async (formData: LoginForm) => {
 	errs.value = null;
 	isLoading.value = true;
 
-	await axiosInstance.get('/sanctum/csrf-cookie');
+	const token:string = await axiosInstance.get('/sanctum/csrf-cookie', {
+		baseURL: 'http://localhost:8000',
+	});
 	try {
-		const response = await axiosInstance.post('/login', formData);
-		console.log(response.data);
-
-		authStore.setSuccessMessage('Login Berhasil! Selamat datang kembali.');
-
-		router.push('/');
+		await axiosInstance.post('/login', formData);
+		localStorage.setItem('token', token)
+		
+		const response = await axiosInstance.get('/user')		
+		localStorage.setItem('user', response.data.email)
+		authStore.setSuccessMessage(`Login Berhasil! Selamat datang kembali ${response.data.name}`);
+		
+		const target = route.query.redirect || '/';
+		const redirectPath = Array.isArray(target) ? target[0] : target;
+		router.push(redirectPath || '/')
 	} catch (error) {
 		console.error(error);
 		if (axios.isAxiosError(error)) {
@@ -47,6 +57,12 @@ const login = async (formData: LoginForm) => {
 		isLoading.value = false;
 	}
 };
+
+if(authStore.successMessage){
+	message.value = authStore.successMessage
+	setTimeout(() => authStore.clearMessage(), 5000)
+}
+
 </script>
 <template>
 	<div
@@ -56,7 +72,7 @@ const login = async (formData: LoginForm) => {
 		<span
 			v-for="(messages, field) in errs.errors"
 			:key="field"
-			class="px-5 py-2 bg-red-500/40 text-sm rounded-full shadow-md"
+			class="px-5 py-2 bg-red-500/20 text-sm rounded-full shadow-md"
 		>
 			{{ messages[0] }}
 		</span>
@@ -66,7 +82,7 @@ const login = async (formData: LoginForm) => {
 			to="/"
 			class="fixed top-5 left-5 underline text-blue-500"
 		>
-			back home
+			Back home
 		</RouterLink>
 		<form
 			@submit.prevent="login(form)"
@@ -80,7 +96,7 @@ const login = async (formData: LoginForm) => {
 					id="email"
 					v-model="form.email"
 					type="email"
-					placeholder="johndoe@example.com"
+					placeholder="e.g: sianu@example.com"
 					class="border border-neutral-400 rounded-sm py-1.5 px-3 text-sm focus:ring-0 focus:outline"
 				/>
 			</div>
@@ -100,10 +116,11 @@ const login = async (formData: LoginForm) => {
 			<button
 				type="submit"
 				:disabled="isLoading"
-				class="py-1.75 rounded-md bg-neutral-600 hover:bg-neutral-700 duration-300 cursor-pointer text-white mt-3"
+				class="py-1.75 rounded-md bg-yellow-300 hover:bg-amber-300 duration-300 cursor-pointer text-neutral-800 mt-3 shadow-[0px_2px_6px] shadow-yellow-800/40"
 			>
-				{{ isLoading ? 'loggin In...' : 'login' }}
+				{{ isLoading ? 'Loggin In...' : 'Login' }}
 			</button>
+			<span class="mt-2 text-sm text-center">Don't have account yet? <RouterLink to="/register" class="text-blue-500 underline">Register</RouterLink></span>			
 		</form>
 	</main>
 </template>

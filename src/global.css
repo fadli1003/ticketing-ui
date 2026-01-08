@@ -43,9 +43,9 @@
 @import 'tailwindcss';
 /* @import "tw-animate-css"; */
 
-/* @custom-variant dark (&:is(.dark *)); */
-/* @variant dark (&:where(.dark, .dark *)); */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark (&:is(.dark *));
+/* @costum-variant dark (&:where(.dark, .dark *)); */
+/* @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *)); */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
