@@ -1,38 +1,30 @@
 <script setup lang="ts">
-import axios, { AxiosError } from 'axios';
-import router from '@/router';
-import { reactive, ref } from 'vue';
-import { axiosInstance } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
-import { useRoute } from 'vue-router';
 import { Loader } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
+import {type AuthFormType, type ValidationError } from '@/type';
+import { axiosInstance } from '@/lib/api';
+import axios, { AxiosError } from 'axios';
+import { useRoute, useRouter } from 'vue-router';
 
-interface LoginForm {
-	email: string;
-	password: string;
-}
-interface ValidationError {
-	message: string;
-	errors?: Record<string, string[]>;
-}
 
 const errs = ref<ValidationError | null>(null);
 const isLoading = ref();
 const authStore = useAuthStore();
 const message = ref('');
+const router = useRouter();
 const route = useRoute();
-
-const form = reactive<LoginForm>({
+const errors = reactive<AuthFormType>({
 	email: '',
 	password: '',
+})
+
+const form = reactive<AuthFormType>({
+	email: '',
+	password: ''
 });
 
-const errors = reactive({
-	email: [],
-	password: [],
-});
-
-const login = async (formData: LoginForm) => {
+const login = async (formData: AuthFormType) => {
 	errs.value = null;
 	isLoading.value = true;
 
@@ -56,7 +48,6 @@ const login = async (formData: LoginForm) => {
 			errors.password = error.response.data.errors?.password;
 		}
 		if (axios.isAxiosError(error)) {
-			// Sekarang TS tahu 'error' punya properti .response
 			errs.value = error.response?.data || { message: 'Gagal terhubung ke server.' };
 		} else {
 			errs.value = { message: 'Terjadi kesalahan sistem.' };
@@ -65,6 +56,7 @@ const login = async (formData: LoginForm) => {
 		isLoading.value = false;
 	}
 };
+
 
 if (authStore.successMessage) {
 	message.value = authStore.successMessage;

@@ -1,48 +1,48 @@
 <script setup lang="ts">
-import axios from 'axios';
+import HeaderLayout from '@/components/layouts/HeaderLayout.vue';
+import axios, { AxiosError } from 'axios';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 interface User {
-	name?: string;
-	role?: string;
+  name?: string;
+  role?: string;
 }
+const data = ref<User>();
+const router = useRouter();
 
-axios.defaults.withCredentials = true; // Wajib untuk Sanctum SPA
+axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Accept'] = 'application/json';
 
-const router = useRouter()
 axios.interceptors.response.use(
-    response => response,
-    error => {
-        // Jika server mengembalikan status 401 (Unauthenticated)
-        if (error.response && error.response.status === 401) {
-            // Hapus data user dari local storage atau store (jika ada)
-            localStorage.removeItem('user-authenticated');
+  (response) => response,
+  (error) => {
+	if (error.response && error.response.status === 401) {
+	  localStorage.removeItem('token');
 
-            // Redirect otomatis ke halaman login Vue
-            router.push({ 
-                name: 'login', 
-                query: { redirect: router.currentRoute.value.fullPath } 
-            });
-        }
-        return Promise.reject(error);
-    }
+		router.push({
+		name: 'login',
+		  query: { redirect: router.currentRoute.value.fullPath },
+		  });
+		}
+	  return Promise.reject(error);
+	}
 );
 
-const data = ref<User>();
 const user = async () => {
-	try {
-		const response = await axios.get('http://localhost:8000/api/users');
-		// console.log(response.data);
-		return (data.value = response.data);
-	} catch (err) {
-		console.error(err);
-	}
+  try {
+    const response = await axios.get('http://localhost:8000/api/user');
+    return (data.value = response.data);
+  } catch (err) {
+	  if(err instanceof AxiosError){
+
+    }
+  }
 };
 
 user();
 </script>
 <template>
-  <h1 class="text-3xl text-blue-900">admin dashboard</h1>
+  <header-layout/>
+	<h1 class="text-3xl text-blue-900">admin dashboard</h1>
 </template>

@@ -49,9 +49,8 @@ const logout = async () => {
 };
 </script>
 <template>
-	<div class="container">
 		<header
-			class="h-17 2xl:h-24 2xl:px-10 2xl:text-lg sticky top-0 z-100 flex justify-between items-center px-5 border border-border text-neutral-700 shadow-md rounded-lg sm:mt-3 lg:mt-4 bg-neutral-50"
+			class="h-17 2xl:h-24 2xl:px-10 2xl:text-lg sticky w-full top-3 z-100 flex justify-between items-center px-5 border border-border text-neutral-700 shadow-md rounded-lg sm:mt-3 lg:mt-4 bg-neutral-50 container"
 		>
 			<RouterLink
 				to="/"
@@ -108,7 +107,7 @@ const logout = async () => {
 			<div class="flex gap-3 items-center font-medium">
 				<Menu
 					@click="toggleNav"
-					class="md:hidden cursor-pointer hover:scale-103 duration-200 border bg-neutral-100 border-neutral-300 rounded-md p-1.25 size-9 shadow-md"
+					class="md:hidden cursor-pointer hover:scale-103 duration-200 border bg-neutral-100 border-neutral-300 rounded-sm p-1.25 size-9 shadow-md"
 				/>
 				<div
 					v-if="!isLogin"
@@ -174,5 +173,4 @@ const logout = async () => {
 				</button>
 			</div>
 		</header>
-	</div>
 </template>

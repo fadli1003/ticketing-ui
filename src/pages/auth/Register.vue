@@ -1,52 +1,41 @@
 <script setup lang="ts">
+import { formState } from '@/constants';
 import { axiosInstance } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
+import type { AuthFormType } from '@/type';
 import { AxiosError } from 'axios';
 import { Loader } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-interface RegisterForm {
-	name: string;
-	email: string;
-	password: string;
-	password_confirmation: string;
-}
-
-const router = useRouter();
-const route = useRoute();
-const authStore = useAuthStore()
 const err = ref();
+const route = useRoute();
+const router = useRouter();
 const isLoading = ref(false);
+const authStore = useAuthStore();
 
-const form = reactive<RegisterForm>({
-	name: '',
-	email: '',
-	password: '',
-	password_confirmation: '',
-});
+const form = reactive<AuthFormType>(formState);
 
-const register = async (form: RegisterForm) => {
+const register = async (form: AuthFormType) => {
 	err.value = null;
 	isLoading.value = true;
 
-	const token:string = await axiosInstance.get('/sanctum/csrf-cookie', {
+	const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
 		baseURL: 'http://localhost:8000',
 	});
 	try {
 		await axiosInstance.post('/register', form);
-		
+
 		localStorage.setItem('token', token);
 
 		const response = await axiosInstance.get('/user');
 		localStorage.setItem('user', response.data.email);
-		authStore.setSuccessMessage(`Login Berhasil! Selamat datang kembali ${response.data.name}`);
+		authStore.setSuccessMessage(`Registering successfully. Welcome ${response.data.name}`);
 
 		const target = route.query.redirect || '/';
 		const redirectPath = Array.isArray(target) ? target[0] : target;
 		router.push(redirectPath || '/');
 	} catch (error) {
-		console.error(error);
 		if (error instanceof AxiosError && error.response?.status === 422) {
 			err.value = error.response.data.errors;
 		} else {
@@ -56,7 +45,6 @@ const register = async (form: RegisterForm) => {
 		isLoading.value = false;
 	}
 };
-
 </script>
 <template>
 	<!-- <div class="fixed top-7 right-5 flex flex-col gap-2 max-sm:text-xs max-md:text-sm">
@@ -83,8 +71,8 @@ const register = async (form: RegisterForm) => {
 			<div class="flex flex-col gap-1 relative">
 				<label for="name">Name</label>
 				<input
-					name="name"
 					id="name"
+					name="name"
 					v-model="form.name"
 					type="text"
 					placeholder="e.g: john doe"
@@ -101,8 +89,8 @@ const register = async (form: RegisterForm) => {
 			<div class="flex flex-col gap-1 relative">
 				<label for="email">Email</label>
 				<input
-					name="email"
 					id="email"
+					name="email"
 					v-model="form.email"
 					type="email"
 					placeholder="e.g: johndoe@example.com"
@@ -117,19 +105,17 @@ const register = async (form: RegisterForm) => {
 				>
 			</div>
 			<div class="flex flex-col gap-1 relative">
-				<label for="password">Password</label>
+				<label for="password">Password <span class="text-xs text-neutral-500">(min: 8 character)</span></label>
 				<input
-					name="password"
 					id="password"
+					name="password"
 					v-model="form.password"
 					type="password"
-					placeholder="your password..."
-					autocomplete="off"
+					placeholder="••••••••"
 					class="border border-neutral-400 rounded-sm py-1.5 px-3 text-sm focus:ring-0 focus:outline"
 				/>
 				<span
 					v-if="err?.password"
-					
 					class="absolute -bottom-4.5 text-center w-full text-xs text-red-500"
 					>{{ err?.password[0] }}</span
 				>
@@ -142,7 +128,7 @@ const register = async (form: RegisterForm) => {
 					v-model="form.password_confirmation"
 					type="password"
 					autocomplete="off"
-					placeholder="confirm password..."
+					placeholder="••••••••"
 					class="border border-neutral-400 rounded-sm py-1.5 px-3 text-sm focus:ring-0 focus:outline"
 				/>
 				<span
@@ -164,14 +150,15 @@ const register = async (form: RegisterForm) => {
 				/>
 			</button>
 
-			<span class="mt-2 text-sm text-center"
-				>Already have account?
+			<span class="mt-2 text-sm text-center">
+				Already have account?
 				<RouterLink
 					to="/login"
 					class="text-blue-500 underline"
-					>Login</RouterLink
-				></span
-			>
+				>
+					Login
+				</RouterLink>
+			</span>
 		</form>
 	</main>
 </template>
