@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue';
 import { axiosInstance } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useRoute } from 'vue-router';
+import { Loader } from 'lucide-vue-next';
 
 interface LoginForm {
 	email: string;
@@ -77,7 +78,7 @@ if(authStore.successMessage){
 			{{ messages[0] }}
 		</span>
 	</div>
-	<main class="flex h-screen items-center justify-center bg-neutral-200">
+	<main class="flex h-screen items-center justify-center bg-yellow-200">
 		<RouterLink
 			to="/"
 			class="fixed top-5 left-5 underline text-blue-500"
@@ -86,7 +87,7 @@ if(authStore.successMessage){
 		</RouterLink>
 		<form
 			@submit.prevent="login(form)"
-			class="flex flex-col gap-3 p-10 rounded-lg shadow-lg shadow-black/10 w-[clamp(320px,400px,500px)] bg-neutral-100"
+			class="flex flex-col gap-3 p-10 pt-9 rounded-lg shadow-lg shadow-black/10 w-[clamp(320px,400px,500px)] bg-neutral-100"
 		>
 			<h3 class="text-center text-2xl font-semibold leading-6">Login</h3>
 			<div class="flex flex-col gap-1">
@@ -107,20 +108,27 @@ if(authStore.successMessage){
 					id="password"
 					v-model="form.password"
 					type="password"
-					placeholder="your password..."
+					placeholder="••••••••"
 					autocomplete="off"
 					class="border border-neutral-400 rounded-sm py-1.5 px-3 text-sm focus:ring-0 focus:outline"
 				/>
+				<div class="flex justify-between">
+					<label for="remember_me" class="inline-flex items-center gap-1 text-sm mt-2">
+						<input type="checkbox" class="accent-yellow-300">
+						Remember me
+					</label>
+					<span class="text-xs text-blue-500 underline underline-offset-1">Lupa password?</span>
+				</div>
 			</div>
-
 			<button
 				type="submit"
 				:disabled="isLoading"
-				class="py-1.75 rounded-md bg-yellow-300 hover:bg-amber-300 duration-300 cursor-pointer text-neutral-800 mt-3 shadow-[0px_2px_6px] shadow-yellow-800/40"
+				class="py-1.75 rounded-md bg-yellow-300 hover:bg-amber-300 duration-300 cursor-pointer text-neutral-800 shadow-[0px_2px_6px] shadow-yellow-800/40 disabled:text-neutral-500 disabled:cursor-auto  inline-flex justify-center items-center gap-1"
 			>
-				{{ isLoading ? 'Loggin In...' : 'Login' }}
+				{{ isLoading ? 'Loggin In..' : 'Login' }}
+				<Loader v-if="isLoading" class="animate-spin size-4.5" />
 			</button>
-			<span class="mt-2 text-sm text-center">Don't have account yet? <RouterLink to="/register" class="text-blue-500 underline">Register</RouterLink></span>			
+			<span class="mt-2 text-sm text-center">Don't have account yet? <RouterLink to="/register" class="text-blue-500 underline underline-offset-1">Register</RouterLink></span>			
 		</form>
 	</main>
 </template>

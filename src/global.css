@@ -170,7 +170,7 @@
     scrollbar-width: thin;
   }
   body {
-    @apply bg-neutral-200 m-0 inset-0 p-0 text-neutral-800 font-poppins;
+    @apply bg-yellow-200 m-0 inset-0 p-0 text-neutral-800 font-poppins;
   }
 }
 
