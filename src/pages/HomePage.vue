@@ -1,41 +1,48 @@
 <script setup lang="ts">
 import HeaderLayout from '@/components/layouts/HeaderLayout.vue';
 import { axiosInstance } from '@/lib/api';
-import { useAuthStore } from '@/stores/authStore';
+import { authMsg } from '@/stores/authStore';
 import type { User } from '@/type';
 import { AxiosError } from 'axios';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { assets } from '@/assets';
+
+import { useAuthStore } from '@/stores/authStore';
 
 const user = ref<User | null>(null);
 const message = ref('');
-const authStore = useAuthStore();
-const token = !!localStorage.getItem('token');
+const authStore = authMsg();
+const token = localStorage.getItem('user');
 
-if (authStore.successMessage) {
-	setTimeout(() => {
-		authStore.clearMessage();
-		message.value = '';
-		user.value = { name: '' };
-	}, 4000);
-}
+const { getUser, msg } = useAuthStore()
+// if (authStore.successMessage) {
+// 	setTimeout(() => {
+// 		authStore.clearMessage();
+// 		message.value = '';
+// 		user.value = { name: '' };
+// 	}, 4000);
+// }
 
-const getUser = async () => {
-	try {
-		const response = await axiosInstance.get('/user');
-		user.value = response.data;
-	} catch (errs) {
-		if (errs instanceof AxiosError) {
-			message.value = errs.response?.data || 'Gagal terhubung ke server.';
-		} else {
-			message.value = 'Terjadi kesalahan sistem.';
-		}
-	}
-};
+// const getUser = async () => {
+// 	try {
+// 		const response = await axiosInstance.get('/user');
+// 		user.value = response.data;
+// 	} catch (errs) {
+// 		if (errs instanceof AxiosError) {
+// 			message.value = errs.response?.data || 'Gagal terhubung ke server.';
+// 		} else {
+// 			message.value = 'Terjadi kesalahan sistem.';
+// 		}
+// 	}
+// };
 
-if (token) getUser();
+// if (token) getUser();
 
-if (token && authStore.successMessage) message.value = authStore.successMessage;
+// if (token && authStore.successMessage) message.value = authStore.successMessage;
+
+message.value = msg
+
+getUser
 </script>
 <template>
 	<div class="m-auto min-h-screen flex flex-col md:px-7 sm:px-5 ">

@@ -1,50 +1,54 @@
 <script setup lang="ts">
 import { formState } from '@/constants';
-import { axiosInstance } from '@/lib/api';
-import { useAuthStore } from '@/stores/authStore';
+// import { axiosInstance } from '@/lib/api';
+// import { authMsg } from '@/stores/authStore';
 import type { AuthFormType } from '@/type';
-import { AxiosError } from 'axios';
+// import { AxiosError } from 'axios';
 import { Loader } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+// import { useRoute, useRouter } from 'vue-router';
+
+import { useAuthStore } from '@/stores/authStore';
 
 const err = ref();
-const route = useRoute();
-const router = useRouter();
+// const route = useRoute();
+// const router = useRouter();
+// const authStore = authMsg();
 const isLoading = ref(false);
-const authStore = useAuthStore();
+
+const { register } = useAuthStore()
 
 const form = reactive<AuthFormType>(formState);
 
-const register = async (form: AuthFormType) => {
-	err.value = null;
-	isLoading.value = true;
+// const register = async (form: AuthFormType) => {
+// 	err.value = null;
+// 	isLoading.value = true;
 
-	const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
-		baseURL: 'http://localhost:8000',
-	});
-	try {
-		await axiosInstance.post('/register', form);
+// 	const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
+// 		baseURL: 'http://localhost:8000',
+// 	});
+// 	try {
+// 		await axiosInstance.post('/register', form);
 
-		localStorage.setItem('token', token);
+// 		localStorage.setItem('token', token);
 
-		const response = await axiosInstance.get('/user');
-		localStorage.setItem('user', response.data.email);
-		authStore.setSuccessMessage(`Registering successfully. Welcome ${response.data.name}`);
+// 		const response = await axiosInstance.get('/user');
+// 		localStorage.setItem('user', response.data.email);
+// 		authStore.setSuccessMessage(`Registering successfully. Welcome ${response.data.name}`);
 
-		const target = route.query.redirect || '/';
-		const redirectPath = Array.isArray(target) ? target[0] : target;
-		router.push(redirectPath || '/');
-	} catch (error) {
-		if (error instanceof AxiosError && error.response?.status === 422) {
-			err.value = error.response.data.errors;
-		} else {
-			err.value = 'Something is wrong, please try again.';
-		}
-	} finally {
-		isLoading.value = false;
-	}
-};
+// 		const target = route.query.redirect || '/';
+// 		const redirectPath = Array.isArray(target) ? target[0] : target;
+// 		router.push(redirectPath || '/');
+// 	} catch (error) {
+// 		if (error instanceof AxiosError && error.response?.status === 422) {
+// 			err.value = error.response.data.errors;
+// 		} else {
+// 			err.value = 'Something is wrong, please try again.';
+// 		}
+// 	} finally {
+// 		isLoading.value = false;
+// 	}
+// };
 </script>
 <template>
 	<!-- <div class="fixed top-7 right-5 flex flex-col gap-2 max-sm:text-xs max-md:text-sm">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAuthStore } from '@/stores/authStore';
+import { authMsg } from '@/stores/authStore';
 import { Loader } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 import {type AuthFormType, type ValidationError } from '@/type';
@@ -7,10 +7,13 @@ import { axiosInstance } from '@/lib/api';
 import axios, { AxiosError } from 'axios';
 import { useRoute, useRouter } from 'vue-router';
 
+// import { useAuthStore } from '@/stores/authStore';
+
 
 const errs = ref<ValidationError | null>(null);
 const isLoading = ref();
-const authStore = useAuthStore();
+const authStore = authMsg();
+// const { login } = useAuthStore()
 const message = ref('');
 const router = useRouter();
 const route = useRoute();
