@@ -21,7 +21,7 @@ const isMobile = ref(false);
 const isFocus = ref(false);
 const router = useRouter();
 const authStore = useAuthStore();
-const isLogin = localStorage.getItem('token');
+const isLogin = ref(localStorage.getItem('user'))
 
 const toggleNav = () => (isMobile.value = !isMobile.value);
 const toggleFocus = () => (isFocus.value = !isFocus.value);
@@ -38,13 +38,12 @@ const logout = async () => {
 			name: '',
 			email: '',
 		};
-		authStore.setSuccessMessage('Anda telah logout!');
+		// authStore.setSuccessMessage('Anda telah logout!');
 		router.push('/');
 	} catch (errs) {
 		console.error(errs);
 	} finally {
-		isLoading.value = false;
-		
+		isLoading.value = false;	
 	}
 };
 </script>
@@ -59,11 +58,11 @@ const logout = async () => {
 				Lab UNP
 			</RouterLink>
 			<nav
-				:class="`md:flex md:gap-5 lg:gap-6 gap-3 font-medium capitalize items-center justify-center ${
-					isMobile
+				:class="`md:flex md:gap-5 lg:gap-6 gap-3 font-medium capitalize items-center justify-center 
+					${isMobile
 						? 'flex absolute top-20 right-5 flex-col bg-white/15 shadow-lg border border-border backdrop-blur-lg px-7 rounded-lg min-h-42 '
 						: 'hidden'
-				}`"
+						}`"
 			>
 				<XIcon
 					@click="toggleNav"
@@ -72,9 +71,8 @@ const logout = async () => {
 				/>
 				<RouterLink
 					to="/admin/dashboard"
-					:class="`hover:text-foreground duration-300 transition-transform relative ${
-						activeLink ? 'font-semibold' : ''
-					}`"
+					:class="`hover:text-foreground duration-300 transition-transform relative 
+									${activeLink ? 'font-semibold' : ''}`"
 				>
 					Daftar Lab
 					<span

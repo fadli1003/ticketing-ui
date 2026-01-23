@@ -12,7 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 const errs = ref<ValidationError | null>(null);
 const isLoading = ref();
-const authStore = authMsg();
+const authmsg = authMsg();
 // const { login } = useAuthStore()
 const message = ref('');
 const router = useRouter();
@@ -31,52 +31,57 @@ const login = async (formData: AuthFormType) => {
 	errs.value = null;
 	isLoading.value = true;
 
-	const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
-		baseURL: 'http://localhost:8000',
-	});
 	try {
+		await axiosInstance.get('/sanctum/csrf-cookie', {
+			baseURL: import.meta.env.VITE_BASE_URL,
+		});
 		await axiosInstance.post('/login', formData);
-		localStorage.setItem('token', token);
 
 		const response = await axiosInstance.get('/user');
 		localStorage.setItem('user', response.data.email);
-		authStore.setSuccessMessage(`Login Berhasil! Selamat datang kembali ${response.data.name}`);
+		authmsg.setSuccessMessage(`Login Berhasil! Selamat datang kembali ${response.data.name}`);
 
 		const target = route.query.redirect || '/';
 		const redirectPath = Array.isArray(target) ? target[0] : target;
 		router.push(redirectPath || '/');
 	} catch (error) {
+		isLoading.value = false
 		if (error instanceof AxiosError && error.response?.status === 422) {
 			errors.email = error.response.data.errors?.email;
 			errors.password = error.response.data.errors?.password;
-		}
-		if (axios.isAxiosError(error)) {
+		} else if (axios.isAxiosError(error)) {
 			errs.value = error.response?.data || { message: 'Gagal terhubung ke server.' };
+			console.error(error)
 		} else {
 			errs.value = { message: 'Terjadi kesalahan sistem.' };
 		}
+		console.error(error)
 	} finally {
 		isLoading.value = false;
 	}
 };
 
-
-if (authStore.successMessage) {
-	message.value = authStore.successMessage;
-	setTimeout(() => authStore.clearMessage(), 5000);
+if (authmsg.successMessage) {
+	message.value = authmsg.successMessage;
+	setTimeout(() => authmsg.clearMessage(), 5000);
 }
 </script>
 <template>
 	<div
-		v-if="errs?.errors"
+		v-if="errs?.errors || errs?.message"
 		class="fixed top-7 right-5 flex flex-col gap-2"
 	>
 		<span
-			v-for="(messages, field) in errs.errors"
+			v-for="(err, field) in errs.errors"
 			:key="field"
 			class="px-5 py-2 bg-red-500/20 text-sm rounded-full shadow-md"
 		>
-			{{ messages[0] }}
+			{{ err[0] }}
+		</span>
+		<span
+			class="px-5 py-2 bg-red-500/20 text-sm rounded-full shadow-md"
+		>
+			{{ errs.message}}
 		</span>
 	</div>
 	<main class="flex h-screen items-center justify-center bg-yellow-200">

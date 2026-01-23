@@ -1,8 +1,8 @@
+import { defineStore } from 'pinia';
 import { axiosInstance } from '@/lib/api';
 import router from '@/router';
 import type { User, AuthFormType } from '@/type';
 import { AxiosError } from 'axios';
-import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export const authMsg = defineStore('auth', {
@@ -25,10 +25,10 @@ export const useAuthStore = defineStore('auth', () => {
 	const msg = ref<string>('');
 
 	const register = async (form: AuthFormType) => {
-		const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
-			baseURL: 'http://localhost:8000'
-		});
 		try {
+			const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
+				baseURL: import.meta.env.VITE_BASE_API
+			});
 			await axiosInstance.post('register', form);
 
 			const registeredUser = await axiosInstance.get('/user');
@@ -42,19 +42,19 @@ export const useAuthStore = defineStore('auth', () => {
 			router.push('/');
 
 		} catch (err) {
-			if (err instanceof AxiosError && err.response?.status === 422)throw new Error(err?.message);
+			if (err instanceof AxiosError && err.response?.status === 422) throw new Error(err?.message);
 			
 			console.error(err);
 		}
 	};
 
 	const login = async (form: AuthFormType) => {
-		const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
-			baseURL: 'http://localhost:8000'
-		});
 		try {
+			const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
+				baseURL: import.meta.env.VITE_BASE_URL
+			});
 			const loggedUser = await axiosInstance.post('/login', form);
-			if (!loggedUser) msg.value = "This credentials doesn't match our intance";
+			// if (!loggedUser.data) msg.value = "This credentials doesn't match our intance";
 
 			if (token && loggedUser) {
 				user.value = loggedUser.data;
