@@ -1,16 +1,18 @@
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import { plugin, defaultConfig } from '@formkit/vue'
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import { plugin, defaultConfig } from '@formkit/vue';
+import piniaPluginPersistedState from 'pinia-plugin-persistedstate'
 // import '@formkit/themes/genesis'
-import config from './formkit.config'
-import App from './App.vue'
-import router from './router'
+import config from '../formkit.config';
+import App from './App.vue';
+import router from './router';
 
-const app = createApp(App)
-app.use(createPinia())
+const app = createApp(App);
+const pinia = createPinia()
+pinia.use(piniaPluginPersistedState)
 
-app.use(plugin, defaultConfig(config))
+app.use(pinia);
+app.use(plugin, defaultConfig(config));
+app.use(router);
 
-app.use(router)
-
-app.mount('#app')
+app.mount('#app');

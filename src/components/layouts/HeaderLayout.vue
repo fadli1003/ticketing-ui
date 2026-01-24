@@ -1,51 +1,29 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { axiosInstance } from '@/lib/api';
-import { useAuthStore } from '@/stores/authStore';
+import useAuthStore from '@/stores/authStore';
 import { ChevronDown, ChevronUp, Loader2, Menu, XIcon } from 'lucide-vue-next';
-
-type User = {
-	name: string;
-	email: string;
-};
-
-const user = ref<User>({
-	name: '',
-	email: '',
-});
+import { storeToRefs } from 'pinia';
 
 const activeLink = ref(false);
 const isLoading = ref(false);
 const isMobile = ref(false);
 const isFocus = ref(false);
-const router = useRouter();
-const authStore = useAuthStore();
-const isLogin = ref(localStorage.getItem('user'))
+
+const authStore = useAuthStore()
+const { isLoggin } = storeToRefs(authStore)
+const { logout } = useAuthStore()
+
+const handleLogout = () => {
+	isLoading.value = true
+	logout()
+	isLoading.value = false
+}
+
+console.log(authStore.isLoggin)
 
 const toggleNav = () => (isMobile.value = !isMobile.value);
 const toggleFocus = () => (isFocus.value = !isFocus.value);
 
-const logout = async () => {
-	isLoading.value = true;
-	try {
-		await axiosInstance.post('/logout');
-
-		localStorage.removeItem('token');
-		localStorage.removeItem('user');
-
-		user.value = {
-			name: '',
-			email: '',
-		};
-		// authStore.setSuccessMessage('Anda telah logout!');
-		router.push('/');
-	} catch (errs) {
-		console.error(errs);
-	} finally {
-		isLoading.value = false;	
-	}
-};
 </script>
 <template>
 		<header
@@ -107,8 +85,20 @@ const logout = async () => {
 					@click="toggleNav"
 					class="md:hidden cursor-pointer hover:scale-103 duration-200 border bg-neutral-100 border-neutral-300 rounded-sm p-1.25 size-9 shadow-md"
 				/>
+				<button
+					@click="handleLogout"
+					v-if="isLoggin === true"
+					:disabled="isLoading"
+					:class="`flex w-23 items-center justify-center gap-1 py-1.75 bg-neutral-800 hover:bg-neutral-950 text-neutral-100 mt-1 rounded-sm cursor-pointer shadow-[0px_2px_12px] shadow-black/20 self-center`"
+				>
+					{{ isLoading ? 'wait..' : 'Logout' }}
+					<Loader2
+						v-if="isLoading"
+						class="animate-spin size-4"
+					/>
+				</button>
 				<div
-					v-if="!isLogin"
+					v-else
 					class="flex flex-col w-25 relative capitalize"
 				>
 					<div
@@ -156,19 +146,7 @@ const logout = async () => {
 							>Register</RouterLink
 						>
 					</div>
-				</div>
-				<button
-					@click="logout"
-					v-else
-					:disabled="isLoading"
-					:class="`flex w-23 items-center justify-center gap-1 py-1.75 bg-neutral-800 hover:bg-neutral-950 text-neutral-100 mt-1 rounded-sm cursor-pointer shadow-[0px_2px_12px] shadow-black/20 self-center`"
-				>
-					{{ isLoading ? 'wait..' : 'Logout' }}
-					<Loader2
-						v-if="isLoading"
-						class="animate-spin size-4"
-					/>
-				</button>
+				</div>				
 			</div>
 		</header>
 </template>

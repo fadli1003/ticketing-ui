@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import HeaderLayout from '@/components/layouts/HeaderLayout.vue';
-import { axiosInstance } from '@/lib/api';
 import { authMsg } from '@/stores/authStore';
 import type { User } from '@/type';
-import { AxiosError } from 'axios';
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { assets } from '@/assets';
 
-import { useAuthStore } from '@/stores/authStore';
+import useAuthStore from '@/stores/authStore';
 
 const user = ref<User | null>(null);
 const message = ref('');
 const authStore = authMsg();
-const token = localStorage.getItem('user');
 
 const { getUser, msg } = useAuthStore()
 // if (authStore.successMessage) {
@@ -42,7 +39,7 @@ const { getUser, msg } = useAuthStore()
 
 message.value = msg
 
-getUser
+// getUser
 </script>
 <template>
 	<div class="m-auto min-h-screen flex flex-col md:px-7 sm:px-5 ">

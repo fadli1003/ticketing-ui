@@ -1,54 +1,16 @@
 <script setup lang="ts">
 import { formState } from '@/constants';
-// import { axiosInstance } from '@/lib/api';
-// import { authMsg } from '@/stores/authStore';
 import type { AuthFormType } from '@/type';
-// import { AxiosError } from 'axios';
 import { Loader } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
-// import { useRoute, useRouter } from 'vue-router';
-
-import { useAuthStore } from '@/stores/authStore';
+import useAuthStore from '@/stores/authStore';
+import { storeToRefs } from 'pinia';
 
 const err = ref();
-// const route = useRoute();
-// const router = useRouter();
-// const authStore = authMsg();
-const isLoading = ref(false);
-
 const { register } = useAuthStore()
-
+const { isLoading } = storeToRefs(useAuthStore())
+console.log(register)
 const form = reactive<AuthFormType>(formState);
-
-// const register = async (form: AuthFormType) => {
-// 	err.value = null;
-// 	isLoading.value = true;
-
-// 	const token: string = await axiosInstance.get('/sanctum/csrf-cookie', {
-// 		baseURL: 'http://localhost:8000',
-// 	});
-// 	try {
-// 		await axiosInstance.post('/register', form);
-
-// 		localStorage.setItem('token', token);
-
-// 		const response = await axiosInstance.get('/user');
-// 		localStorage.setItem('user', response.data.email);
-// 		authStore.setSuccessMessage(`Registering successfully. Welcome ${response.data.name}`);
-
-// 		const target = route.query.redirect || '/';
-// 		const redirectPath = Array.isArray(target) ? target[0] : target;
-// 		router.push(redirectPath || '/');
-// 	} catch (error) {
-// 		if (error instanceof AxiosError && error.response?.status === 422) {
-// 			err.value = error.response.data.errors;
-// 		} else {
-// 			err.value = 'Something is wrong, please try again.';
-// 		}
-// 	} finally {
-// 		isLoading.value = false;
-// 	}
-// };
 </script>
 <template>
 	<!-- <div class="fixed top-7 right-5 flex flex-col gap-2 max-sm:text-xs max-md:text-sm">
@@ -66,7 +28,6 @@ const form = reactive<AuthFormType>(formState);
 			class="fixed top-5 left-5 underline text-blue-500"
 			>Back home</RouterLink
 		>
-
 		<form
 			@submit.prevent="register(form)"
 			class="flex flex-col gap-4 p-10 rounded-lg shadow-lg shadow-black/10 w-[clamp(320px,400px,500px)] bg-neutral-100"
